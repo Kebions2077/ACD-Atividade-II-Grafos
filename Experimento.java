@@ -6,6 +6,7 @@ import java.io.IOException;
 public class Experimento {
 
     private static final int REPETICOES = 10;
+    private static final double LIMIAR_GRAFO_DENSO = 0.5;
 
     private static volatile double resultadoVerificacao;
 
@@ -20,6 +21,9 @@ public class Experimento {
             String arquivoCSV) throws IOException {
 
         Grafo grafo = GrafoLoader.carregarDigrafo(arquivo, representacao);
+
+        System.out.println("\nRepresentacao do grafo:");
+        grafo.imprimir();
 
         int vertices = grafo.getNumVertices();
 
@@ -243,6 +247,9 @@ public class Experimento {
         System.out.println("Vertices: " + vertices);
         System.out.println("Arestas: " + arestas);
         System.out.printf("Densidade: %.2f%n", densidade);
+        String classificacao = densidade >= LIMIAR_GRAFO_DENSO ? "denso" : "esparso";
+        System.out.printf("Classificacao: %s (limite para denso: %.2f)%n",
+                classificacao, LIMIAR_GRAFO_DENSO);
         System.out.printf("Media: %.6f ms%n", media);
         System.out.printf("Menor tempo: %.6f ms%n", menor);
         System.out.printf("Maior tempo: %.6f ms%n", maior);

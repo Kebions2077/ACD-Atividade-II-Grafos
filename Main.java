@@ -3,7 +3,6 @@ import java.util.Scanner;
 public class Main {
 
     public static void main(String[] args) {
-
         Scanner scanner = new Scanner(System.in);
         int opcao;
 
@@ -55,7 +54,6 @@ public class Main {
                 System.out.println("Erro: " + e.getMessage());
                 opcao = 0;
             }
-
         } while (opcao != 17);
 
         scanner.close();
@@ -63,7 +61,8 @@ public class Main {
 
     // ---------- Helpers ----------
 
-    private static Grafo carregarGrafo(Scanner scanner, boolean dirigido) throws Exception {
+    private static Grafo carregarGrafo(Scanner scanner, boolean dirigido)
+            throws Exception {
         System.out.print("Arquivo .gr: ");
         String arquivo = scanner.nextLine().trim();
 
@@ -71,35 +70,64 @@ public class Main {
         int tipo = Integer.parseInt(scanner.nextLine().trim());
 
         Grafo.Representacao representacao =
-                tipo == 1 ? Grafo.Representacao.LISTA : Grafo.Representacao.MATRIZ;
+                tipo == 1
+                        ? Grafo.Representacao.LISTA
+                        : Grafo.Representacao.MATRIZ;
 
         return dirigido
                 ? GrafoLoader.carregarDigrafo(arquivo, representacao)
                 : GrafoLoader.carregar(arquivo, representacao);
     }
 
+    private static void validarOrigem(int origem, int quantidadeVertices) {
+        if (origem < 0 || origem >= quantidadeVertices) {
+            throw new IllegalArgumentException(
+                    "Vertice de origem invalido. Use um valor entre 0 e "
+                            + (quantidadeVertices - 1) + "."
+            );
+        }
+    }
+
+    private static void imprimirDistancias(double[] distancias, int origem) {
+        System.out.println(
+                "\nMenores distancias a partir do vertice " + origem + ":"
+        );
+
+        for (int vertice = 0; vertice < distancias.length; vertice++) {
+            String distancia = Double.isInfinite(distancias[vertice])
+                    ? "inalcancavel"
+                    : String.format("%.2f", distancias[vertice]);
+
+            System.out.println("Vertice " + vertice + ": " + distancia);
+        }
+    }
+
     // ---------- Caminho minimo ----------
 
-    private static void testarCaminhoMinimo(String algoritmo, Scanner scanner) throws Exception {
+    private static void testarCaminhoMinimo(
+            String algoritmo,
+            Scanner scanner) throws Exception {
+
         Grafo grafo = carregarGrafo(scanner, true);
 
         System.out.print("Vertice de origem (comecando em 0): ");
         int origem = Integer.parseInt(scanner.nextLine().trim());
 
+        validarOrigem(origem, grafo.getNumVertices());
+
         System.out.println("\nExecutando " + algoritmo);
 
-        double[] resultado = algoritmo.equals("Dijkstra")
+        double[] distancias = algoritmo.equalsIgnoreCase("Dijkstra")
                 ? Dijkstra.executar(grafo, origem)
                 : BellmanFord.executar(grafo, origem);
 
-        for (int i = 0; i < resultado.length; i++) {
-            System.out.println("Vertice " + i + ": " + resultado[i]);
-        }
+        imprimirDistancias(distancias, origem);
     }
 
     // ---------- Buscas ----------
 
-    private static void testarBusca(String tipo, Scanner scanner) throws Exception {
+    private static void testarBusca(String tipo, Scanner scanner)
+            throws Exception {
         Grafo grafo = carregarGrafo(scanner, tipo.equals("Topologica"));
 
         System.out.print("Vertice de inicio: ");
@@ -119,16 +147,17 @@ public class Main {
 
     // ---------- MST ----------
 
-    private static void testarMST(String algoritmo, Scanner scanner) throws Exception {
+    private static void testarMST(String algoritmo, Scanner scanner)
+            throws Exception {
         Grafo grafo = carregarGrafo(scanner, false);
 
         System.out.println("\nExecutando " + algoritmo + " (MST)");
 
-        ResultadoAGM r = algoritmo.equals("Prim")
+        ResultadoAGM resultado = algoritmo.equals("Prim")
                 ? Prim.executar(grafo, 0)
                 : Kruskal.executar(grafo);
 
-        r.imprimir();
+        resultado.imprimir();
     }
 
     // ---------- Floyd / Ford-Fulkerson ----------
@@ -159,7 +188,10 @@ public class Main {
 
     // ---------- Experimentos ----------
 
-    private static void executarExperimentoCaminho(String algoritmo, Scanner scanner) throws Exception {
+    private static void executarExperimentoCaminho(
+            String algoritmo,
+            Scanner scanner) throws Exception {
+
         System.out.print("Arquivo .gr: ");
         String arquivo = scanner.nextLine().trim();
 
@@ -172,15 +204,23 @@ public class Main {
         int tipo = Integer.parseInt(scanner.nextLine().trim());
 
         Grafo.Representacao representacao =
-                tipo == 1 ? Grafo.Representacao.LISTA : Grafo.Representacao.MATRIZ;
+                tipo == 1
+                        ? Grafo.Representacao.LISTA
+                        : Grafo.Representacao.MATRIZ;
 
         Experimento.executarConfiguracao(
-                arquivo, representacao, algoritmo, origem,
+                arquivo,
+                representacao,
+                algoritmo,
+                origem,
                 "resultados/resultados.csv"
         );
     }
 
-    private static void executarExperimentoMST(String algoritmo, Scanner scanner) throws Exception {
+    private static void executarExperimentoMST(
+            String algoritmo,
+            Scanner scanner) throws Exception {
+
         System.out.print("Arquivo .gr: ");
         String arquivo = scanner.nextLine().trim();
 
@@ -190,10 +230,14 @@ public class Main {
         int tipo = Integer.parseInt(scanner.nextLine().trim());
 
         Grafo.Representacao representacao =
-                tipo == 1 ? Grafo.Representacao.LISTA : Grafo.Representacao.MATRIZ;
+                tipo == 1
+                        ? Grafo.Representacao.LISTA
+                        : Grafo.Representacao.MATRIZ;
 
         Experimento.executarConfiguracaoMST(
-                arquivo, representacao, algoritmo,
+                arquivo,
+                representacao,
+                algoritmo,
                 "resultados/resultados.csv"
         );
     }
@@ -201,32 +245,54 @@ public class Main {
     // ---------- Graficos ----------
 
     private static String[] perguntarCsvSaida(Scanner scanner) {
-        System.out.print("CSV de entrada (enter = resultados/resultados.csv): ");
+        System.out.print(
+                "CSV de entrada (enter = resultados/resultados.csv): "
+        );
         String csv = scanner.nextLine().trim();
-        if (csv.isEmpty()) csv = "resultados/resultados.csv";
+        if (csv.isEmpty()) {
+            csv = "resultados/resultados.csv";
+        }
 
         System.out.print("Diretorio de saida (enter = graficos): ");
-        String dir = scanner.nextLine().trim();
-        if (dir.isEmpty()) dir = "graficos";
+        String diretorio = scanner.nextLine().trim();
+        if (diretorio.isEmpty()) {
+            diretorio = "graficos";
+        }
 
-        return new String[]{csv, dir};
+        return new String[]{csv, diretorio};
     }
 
-    private static void executarGraficoLinhas(Scanner scanner) throws Exception {
-        String[] cfg = perguntarCsvSaida(scanner);
-        Graficos.gerarLinhas(Graficos.lerCSV(cfg[0]), cfg[1] + "/linha_tempo_medio.png");
-        System.out.println("Grafico de linhas gerado em: " + cfg[1]);
+    private static void executarGraficoLinhas(Scanner scanner)
+            throws Exception {
+        String[] configuracao = perguntarCsvSaida(scanner);
+
+        Graficos.gerarLinhas(
+                Graficos.lerCSV(configuracao[0]),
+                configuracao[1] + "/linha_tempo_medio.png"
+        );
+
+        System.out.println(
+                "Grafico de linhas gerado em: " + configuracao[1]
+        );
     }
 
-    private static void executarGraficoBoxplot(Scanner scanner) throws Exception {
-        String[] cfg = perguntarCsvSaida(scanner);
-        Graficos.gerarBoxplots(Graficos.lerCSV(cfg[0]), cfg[1] + "/boxplot_tempo.png");
-        System.out.println("Boxplot gerado em: " + cfg[1]);
+    private static void executarGraficoBoxplot(Scanner scanner)
+            throws Exception {
+        String[] configuracao = perguntarCsvSaida(scanner);
+
+        Graficos.gerarBoxplots(
+                Graficos.lerCSV(configuracao[0]),
+                configuracao[1] + "/boxplot_tempo.png"
+        );
+
+        System.out.println("Boxplot gerado em: " + configuracao[1]);
     }
 
     private static void executarGraficos(Scanner scanner) throws Exception {
-        String[] cfg = perguntarCsvSaida(scanner);
-        Graficos.gerarTodos(cfg[0], cfg[1]);
-        System.out.println("Graficos gerados em: " + cfg[1]);
+        String[] configuracao = perguntarCsvSaida(scanner);
+
+        Graficos.gerarTodos(configuracao[0], configuracao[1]);
+
+        System.out.println("Graficos gerados em: " + configuracao[1]);
     }
 }
